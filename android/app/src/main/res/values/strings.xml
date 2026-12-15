@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">GeriaPill</string>
+    <string name="title_activity_main">GeriaPill</string>
+    <string name="package_name">com.geriapill.app</string>
+    <string name="custom_url_scheme">com.geriapill.app</string>
+</resources>

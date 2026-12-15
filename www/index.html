@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GeriaPill</title>
+<meta name="claude:search" content="GeriaPill es una app móvil para recordar la toma de pastillas, pensada para adultos mayores. Se escribe el nombre, se agregan horarios por pastilla con hora, AM/PM, repetición y días, se vincula a un familiar y se le puede llamar para pedir ayuda. Estilo de papel blanco con botones naranja y bordes verdes, letra grande ajustable.">
+<meta name="theme-color" content="#7fd36b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1d;--green:#7fd36b;--green-d:#3f9b2e;--orange:#ffc27a;--orange-d:#f3a648;--line:#e6e6e6;--muted:#6b6b6b;--fs:20px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{font-size:var(--fs)}
+body{margin:0;background:#eef3ec;color:var(--ink);font-family:Fredoka,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--green-d);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:480px;min-height:100dvh;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;position:relative;box-shadow:0 0 40px #0001;padding-bottom:env(safe-area-inset-bottom)}
+header{display:flex;align-items:stretch;border-top:4px solid var(--green);border-bottom:4px solid var(--green);margin-top:env(safe-area-inset-top);background:#fff;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:.35rem;padding:.45rem .7rem;font-size:.75rem;color:var(--muted);flex:0 0 auto}
+.brand svg{width:1.7rem;height:1.7rem}
+.tab{flex:1;display:flex;align-items:center;justify-content:center;border-left:.5rem solid var(--green);font-weight:700;font-size:1.05rem;letter-spacing:.02em;text-transform:uppercase;padding:.4rem;text-align:center;line-height:1.1}
+main{flex:1;padding:1.2rem 1.2rem 1.6rem;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column;gap:1rem;animation:in .25s ease}
+.screen.on{display:flex}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+h1{font-size:2.6rem;margin:.2rem 0 0;line-height:1.05;font-weight:700}
+h2{font-size:1.35rem;margin:0;line-height:1.2;font-weight:700;text-transform:uppercase}
+.btn{border:2px solid #0002;background:var(--orange);border-radius:.4rem;padding:.7rem 1rem;font-weight:600;font-size:1.1rem;min-height:44px;text-align:left;box-shadow:0 3px 0 var(--orange-d)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--orange-d)}
+.ok{border:3px solid var(--green);outline:0;background:#fff;box-shadow:0 0 0 4px #7fd36b55;text-align:center;font-weight:700;font-size:1.25rem;padding:.9rem;border-radius:.3rem;text-transform:uppercase}
+.back{align-self:flex-start;border:2px solid var(--ink);background:#fff;font-weight:700;padding:.45rem .9rem;font-size:1.05rem;text-transform:uppercase;border-radius:2px;min-height:44px;margin-top:auto}
+.field{border:0;border-bottom:3px solid var(--ink);background:transparent;padding:.4rem .1rem;font-size:1.2rem;width:100%;min-height:44px;outline:0}
+.field:focus{border-color:var(--green-d)}
+.muted{color:var(--muted);font-size:.85rem}
+</style>
+
+<div id="app">
+<header>
+  <div class="brand" aria-label="GeriaPill">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><g transform="rotate(-35 20 20)"><rect x="6" y="13" width="28" height="14" rx="7" fill="#fff" stroke="#1d1d1d" stroke-width="2.5"/><path d="M20 13h7a7 7 0 0 1 0 14h-7z" fill="#e8504a" stroke="#1d1d1d" stroke-width="2.5"/></g><path d="M30 4c1.5-2 4.5-.8 4 1.5-.4 1.8-4 4-4 4s-3.6-2.2-4-4c-.5-2.3 2.5-3.5 4-1.5z" fill="#7fd36b" stroke="#1d1d1d" stroke-width="1.2"/></svg>
+    <span>GeriaPill</span>
+  </div>
+  <div class="tab" id="title">Inicio</div>
+</header>
+<main>
+
+<!-- INICIO -->
+<style>
+#s-inicio h2{font-size:1.5rem;text-transform:none}
+.namebox{display:flex;align-items:flex-end;gap:.6rem;margin-top:1.5rem}
+.go{flex:none;width:52px;height:52px;border-radius:50%;border:3px solid var(--green);background:#fff;display:grid;place-items:center}
+.go svg{width:22px;height:22px}
+.fsbox{margin-top:auto;align-self:center;width:min(100%,320px);background:var(--orange);border:2px solid #0003;border-radius:.3rem;box-shadow:0 4px 0 var(--orange-d);overflow:hidden}
+.fsbox>button{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;padding:.8rem 1rem;font-weight:700;font-size:1.15rem;text-transform:uppercase;text-align:left}
+.fsbox>button b{border:2px solid var(--ink);border-radius:3px;padding:.05rem .45rem;font-size:1.3rem}
+.grid{display:none;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid #0003}
+.fsbox.open .grid{display:grid}
+.grid button{border:0;border-right:1px solid #0003;border-bottom:1px solid #0003;background:#ffd6a3;padding:.7rem 0;font-size:1.3rem;min-height:44px}
+.grid button[aria-pressed=true]{background:var(--green);font-weight:700}
+</style>
+<section class="screen on" id="s-inicio" data-title="Inicio">
+  <h1>HOLA.</h1>
+  <h2>¿Cuál es tu nombre?</h2>
+  <form class="namebox" id="nameForm">
+    <input class="field" id="nameIn" autocomplete="given-name" placeholder="Escribe tu nombre" aria-label="Tu nombre">
+    <button class="go" aria-label="Continuar"><svg viewBox="0 0 24 24"><path d="M19 4 5 12l14 8z" fill="#7fd36b" stroke="#1d1d1d" stroke-width="2" stroke-linejoin="round"/></svg></button>
+  </form>
+  <p class="muted" id="nameErr" hidden>Escribe tu nombre para continuar.</p>
+  <div class="fsbox" id="fsbox">
+    <button id="fsToggle" aria-expanded="false">Tamaño de letra <b id="fsVal">20</b></button>
+    <div class="grid" id="fsGrid"></div>
+  </div>
+</section>
+
+<!-- HORARIOS -->
+<style>
+.hello{font-size:1.9rem;font-weight:700;line-height:1.1}
+.hello span{border-bottom:3px solid var(--ink);padding:0 .2rem}
+.card{border:2px solid var(--ink);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:5.2rem}
+.card>div{padding:.6rem .7rem;display:flex;flex-direction:column;justify-content:center}
+.card>div+div{border-left:2px solid var(--ink);align-items:center}
+.card .pill{font-weight:700;font-size:1.15rem;overflow-wrap:anywhere}
+.card .time{font-size:1.6rem;font-weight:700}
+.card .days{font-size:.75rem;color:var(--muted);text-align:center}
+.tag{align-self:flex-start;border:0;background:var(--orange);padding:.35rem .8rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.03em;min-height:36px;margin-top:-1rem;min-width:50%;text-align:left}
+.add{position:relative;border:2px solid var(--ink);background:#fff;min-height:5.2rem;width:100%;display:grid;grid-template-columns:1fr 1fr}
+.add::before{content:"";border-right:2px solid var(--ink)}
+.add i{position:absolute;left:50%;top:50%;translate:-50% -50%;width:2.6rem;height:2.6rem;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:1.6rem;background:#fff}
+.list{display:flex;flex-direction:column;gap:1.6rem}
+.nextbox{background:#f1faee;border-left:6px solid var(--green);padding:.6rem .8rem;font-size:.95rem}
+.links{margin-top:auto;border:3px solid var(--green);box-shadow:0 0 0 4px #7fd36b55}
+.links button{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:#fff;padding:.75rem 1rem;font-size:1.2rem;font-weight:700;text-transform:uppercase;min-height:52px;text-align:left}
+.links button+button{border-top:2px solid var(--ink)}
+.dot{width:1.1rem;height:1.1rem;border-radius:50%;border:3px solid var(--ink);flex:none}
+.dot.on{background:var(--green)}
+</style>
+<section class="screen" id="s-horarios" data-title="Horarios">
+  <div class="hello">HOLA <span id="helloName"></span></div>
+  <div class="nextbox" id="nextBox" hidden></div>
+  <div class="list" id="list"></div>
+  <div class="links">
+    <button id="goVincular">Vincular usuario <span class="dot" id="dotV"></span></button>
+    <button id="goAyuda">Pedir ayuda <span class="dot" id="dotA"></span></button>
+  </div>
+</section>
+
+<!-- AGREGAR HORARIO -->
+<style>
+.row{display:flex;align-items:flex-end;gap:.6rem;flex-wrap:wrap}
+.row label{font-weight:700;text-transform:uppercase;font-size:1.05rem}
+.time-row{display:flex;align-items:center;gap:.5rem}
+.time-row input{width:4.2rem;text-align:center;font-size:1.6rem}
+.time-row b{font-size:1.6rem}
+.ampm{display:flex;border:2px solid #0003;border-radius:.3rem;overflow:hidden;margin-left:auto}
+.ampm button{border:0;background:#ffe2bd;padding:.5rem .8rem;font-weight:700;font-size:1.1rem;min-height:44px}
+.ampm button[aria-pressed=true]{background:var(--orange-d)}
+.drop{display:flex;flex-direction:column}
+.drop>.btn{display:flex;justify-content:space-between;align-items:center;text-transform:uppercase;font-size:1.25rem;width:min(100%,300px)}
+.menu{display:none;flex-direction:column;width:min(100%,300px);border:2px solid #0003;border-top:0;background:#ffe2bd}
+.drop.open .menu{display:flex}
+.menu button{border:0;border-bottom:1px solid #0002;background:none;padding:.65rem 1rem;text-align:left;font-size:1.05rem;min-height:44px}
+.menu button[aria-pressed=true]{background:var(--orange);font-weight:700}
+.days7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.3rem;padding:.6rem;width:min(100%,360px);background:#ffe2bd;border:2px solid #0003;border-top:0}
+.days7 button{border:2px solid #0003;background:#fff;border-radius:.3rem;padding:.45rem 0;font-weight:700;min-height:44px;font-size:1rem}
+.days7 button[aria-pressed=true]{background:var(--green);border-color:var(--green-d)}
+.sum{font-size:.9rem;color:var(--muted);margin:-.4rem 0 0}
+.del{border:0;background:none;color:#c0392b;text-decoration:underline;align-self:center;min-height:44px;font-size:1rem}
+.bottom{display:flex;justify-content:space-between;align-items:flex-end;margin-top:auto;gap:1rem}
+.bottom .back{margin-top:0}
+</style>
+<section class="screen" id="s-agregar" data-title="Agregar horario">
+  <div class="row"><label for="pillIn">Pastilla:</label><input class="field" id="pillIn" style="flex:1" placeholder="Nombre de la pastilla"></div>
+  <div class="row">
+    <div class="time-row"><input class="field" id="hh" inputmode="numeric" maxlength="2" placeholder="08" aria-label="Hora"><b>:</b><input class="field" id="mm" inputmode="numeric" maxlength="2" placeholder="00" aria-label="Minutos"></div>
+    <div class="ampm" role="group" aria-label="AM o PM"><button data-v="AM" aria-pressed="true">AM</button><button data-v="PM" aria-pressed="false">PM</button></div>
+  </div>
+  <div class="drop" id="repDrop">
+    <button class="btn" id="repBtn" aria-expanded="false">Repetir <span aria-hidden="true">↻</span></button>
+    <div class="menu" id="repMenu"></div>
+  </div>
+  <div class="drop" id="dayDrop">
+    <button class="btn" id="dayBtn" aria-expanded="false">Elegir día <span aria-hidden="true">▾</span></button>
+    <div class="menu" style="background:none;border:0;width:auto">
+      <div class="days7" id="days7"></div>
+    </div>
+  </div>
+  <p class="sum" id="sum"></p>
+  <p class="muted" id="addErr" hidden style="color:#c0392b"></p>
+  <button class="ok" id="confirm">Confirmar<br>horario</button>
+  <button class="del" id="delBtn" hidden>Eliminar este horario</button>
+  <button class="back" data-back>Atrás</button>
+</section>
+
+<!-- VINCULAR USUARIO -->
+<style>
+.vcard{align-self:center;width:min(100%,320px);background:var(--orange);border:2px solid #0002;box-shadow:0 4px 0 var(--orange-d);padding:1.4rem 1.2rem;display:flex;flex-direction:column;gap:.8rem}
+.vcard .avatar{border:2px solid var(--ink);aspect-ratio:4/3;display:grid;place-items:center;position:relative;background:#ffd6a3;border-radius:2px;width:100%}
+.vcard .avatar svg{width:55%}
+.vcard .avatar b{position:absolute;right:.4rem;top:.1rem;font-size:2rem}
+.vcard>.big{font-weight:700;font-size:1.5rem;text-transform:uppercase;line-height:1.1;text-align:center;border:0;background:none}
+.vcard label{display:block;text-transform:uppercase;font-size:.85rem;margin-top:.3rem}
+.vcard .field{font-size:1.05rem;border-bottom-width:2px}
+.save{align-self:flex-end;border:2px solid var(--ink);background:#fff8;padding:.4rem 1rem;text-transform:uppercase;font-weight:600;min-height:44px}
+.contacts{display:flex;flex-direction:column;gap:.6rem}
+.ct{display:flex;align-items:center;gap:.7rem;border:2px solid var(--green);padding:.6rem .8rem;border-radius:.3rem}
+.ct .ini{width:2.4rem;height:2.4rem;border-radius:50%;background:var(--green);display:grid;place-items:center;font-weight:700;flex:none}
+.ct div{flex:1;line-height:1.2}
+.ct small{display:block;color:var(--muted);font-size:.8rem;overflow-wrap:anywhere}
+.ct button{border:0;background:none;color:#c0392b;font-size:1.3rem;min-width:44px;min-height:44px}
+</style>
+<section class="screen" id="s-vincular" data-title="Vincular usuario">
+  <div class="vcard" id="vIntro">
+    <button class="avatar" id="vOpen" aria-label="Agregar usuario"><svg viewBox="0 0 60 50" fill="none" stroke="#1d1d1d" stroke-width="2"><circle cx="30" cy="16" r="9"/><path d="M12 50c0-14 8-22 18-22s18 8 18 22"/></svg><b>+</b></button>
+    <button class="big" id="vOpen2">Agregar<br>usuario…</button>
+  </div>
+  <form class="vcard" id="vForm" hidden>
+    <div><label for="cName">Nombre:</label><input class="field" id="cName" autocomplete="name" required></div>
+    <div><label for="cNum">Número:</label><input class="field" id="cNum" type="tel" inputmode="tel" placeholder="+51 9…" required></div>
+    <div><label for="cMail">Correo (opcional):</label><input class="field" id="cMail" type="email"></div>
+    <button class="save">Guardar</button>
+  </form>
+  <div class="contacts" id="contacts"></div>
+  <button class="back" data-back>Atrás</button>
+</section>
+
+<!-- PEDIR AYUDA -->
+<style>
+.callwho{border-top:2px solid var(--ink);padding-top:.5rem;text-align:center}
+.callwho b{display:block;font-size:1.4rem}
+.callwho span{font-size:1.05rem}
+.state{text-align:center;color:var(--muted);font-size:.95rem;min-height:1.4em}
+.pad{align-self:center;border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,330px);padding:.4rem}
+.pad button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.6rem .2rem;font-size:.7rem;text-transform:uppercase;min-height:64px;border-radius:.4rem}
+.pad button svg{width:1.6rem;height:1.6rem}
+.pad button[aria-pressed=true]{background:var(--green)}
+.hang{align-self:center;width:5rem;height:5rem;border-radius:50%;border:2px solid var(--ink);background:#fff;display:grid;place-items:center}
+.hang.live{background:#e8504a}
+.hang.live svg{stroke:#fff}
+.hang svg{width:2.4rem}
+.choose{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center}
+.choose button{border:2px solid var(--green);background:#fff;border-radius:2rem;padding:.3rem .9rem;min-height:40px;font-size:.9rem}
+.choose button[aria-pressed=true]{background:var(--green);font-weight:700}
+.realcall{text-align:center;font-size:.9rem}
+.realcall a{color:var(--green-d);font-weight:700}
+</style>
+<section class="screen" id="s-ayuda" data-title="Pedir ayuda">
+  <div class="choose" id="choose"></div>
+  <div class="callwho"><b id="callName"></b><span>Móvil <span id="callNum"></span></span></div>
+  <div class="state" id="callState">Toca el botón para llamar</div>
+  <div class="pad" id="pad"></div>
+  <button class="hang" id="hang" aria-label="Llamar"><svg viewBox="0 0 40 40" fill="none" stroke="#1d1d1d" stroke-width="2.5" stroke-linecap="round"><path d="M6 24c0-6 6-10 14-10s14 4 14 10l-5 3-3-4v-3c-4-1-8-1-12 0v3l-3 4z"/></svg></button>
+  <p class="realcall" id="realcall"></p>
+  <button class="back" data-back>Atrás</button>
+</section>
+
+</main>
+
+<!-- ALARMA -->
+<style>
+#alarm{position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:20;padding:1rem}
+#alarm.on{display:grid}
+#alarm>div{background:#fff;max-width:420px;width:100%;border:4px solid var(--green);border-radius:.6rem;padding:1.4rem;display:flex;flex-direction:column;gap:.8rem;text-align:center;animation:pulse 1s ease infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 0 10px #7fd36b66}}
+#alarm h3{margin:0;font-size:1.6rem}
+#alarm p{margin:0;font-size:1.2rem}
+#alarm .ok{background:var(--green)}
+#toast{position:fixed;left:50%;bottom:1.2rem;translate:-50% 0;background:var(--ink);color:#fff;padding:.6rem 1rem;border-radius:.4rem;font-size:.9rem;opacity:0;transition:.3s;pointer-events:none;z-index:30;max-width:90vw}
+#toast.on{opacity:1}
+</style>
+<div id="alarm" role="alertdialog" aria-modal="true" aria-labelledby="alT">
+  <div>
+    <h3 id="alT">¡Hora de tu pastilla!</h3>
+    <p id="alP"></p>
+    <button class="ok" id="alTake">Ya la tomé</button>
+    <button class="btn" id="alSnooze" style="text-align:center">Recordar más tarde</button>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='geriapill-v1';
+let st={name:'',fs:20,items:[],contacts:[],sel:0,taken:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)st={...st,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)};
+
+/* navegación */
+const hist=[];
+function go(id,push=true){
+  const cur=$('.screen.on');
+  if(push&&cur&&cur.id!=='s-'+id)hist.push(cur.id.slice(2));
+  $$('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));
+  $('#title').textContent=$('#s-'+id).dataset.title;
+  window.scrollTo(0,0);
+  ({horarios:renderList,vincular:renderContacts,ayuda:renderCall}[id]||(()=>{}))();
+}
+function back(){go(hist.pop()||(st.name?'horarios':'inicio'),false)}
+$$('[data-back]').forEach(b=>b.onclick=back);
+document.addEventListener('backbutton',e=>{e.preventDefault();back()});
+
+/* tamaño de letra */
+const sizes=[15,20,25,30,35,40,45,50];
+const applyFs=()=>{document.documentElement.style.setProperty('--fs',(12+st.fs*.4)+'px');$('#fsVal').textContent=st.fs;
+  $$('#fsGrid button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===st.fs))};
+$('#fsGrid').innerHTML=sizes.map(v=>`<button data-v="${v}" aria-pressed="false">${v}</button>`).join('');
+$('#fsToggle').onclick=()=>{const o=$('#fsbox').classList.toggle('open');$('#fsToggle').setAttribute('aria-expanded',o)};
+$('#fsGrid').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.fs=+b.dataset.v;save();applyFs()};
+
+/* inicio */
+$('#nameIn').value=st.name;
+$('#nameForm').onsubmit=e=>{e.preventDefault();const n=$('#nameIn').value.trim();
+  $('#nameErr').hidden=!!n;if(!n)return;st.name=n;save();go('horarios')};
+
+/* horarios */
+const DAYS=['L','M','M','J','V','S','D'], DAYN=['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
+const REP=[['5','Cada 5 minutos'],['10','Cada 10 minutos'],['15','Cada 15 minutos'],['diario','Todos los días']];
+const fmt=it=>`${String(it.h).padStart(2,'0')}:${String(it.m).padStart(2,'0')} ${it.ap}`;
+const daysTxt=it=>it.days.length===7?'Todos los días':it.days.map(d=>DAYN[d].slice(0,3)).join(' · ');
+const to24=it=>(it.h%12)+(it.ap==='PM'?12:0);
+function nextDose(){
+  const now=new Date();let best=null;
+  for(const it of st.items)for(let k=0;k<8;k++){
+    const d=new Date(now);d.setDate(d.getDate()+k);d.setHours(to24(it),it.m,0,0);
+    const wd=(d.getDay()+6)%7;if(d<now||!it.days.includes(wd))continue;
+    if(!best||d<best.d)best={d,it};break}
+  return best;
+}
+function renderList(){
+  $('#helloName').textContent=st.name;
+  $('#list').innerHTML=st.items.map((it,i)=>`
+    <div><div class="card"><div><span class="pill">${esc(it.pill)}</span>${it.rep==='diario'?'':`<span class="muted">Repetir ${esc(REP.find(r=>r[0]===it.rep)?.[1].toLowerCase()||'')}</span>`}</div>
+    <div><span class="time">${fmt(it)}</span><span class="days">${esc(daysTxt(it))}</span></div></div></div>
+    <button class="tag" data-edit="${i}">Modificar</button>`).join('')+
+    `<button class="add" id="addBtn" aria-label="Agregar horario"><i>+</i></button><button class="tag" id="addTag">Agregar horario</button>`;
+  $('#addBtn').onclick=$('#addTag').onclick=()=>openForm(-1);
+  $$('[data-edit]').forEach(b=>b.onclick=()=>openForm(+b.dataset.edit));
+  const n=nextDose();$('#nextBox').hidden=!n;
+  if(n){const hoy=n.d.toDateString()===new Date().toDateString();
+    $('#nextBox').textContent=`Próxima pastilla: ${n.it.pill}, ${hoy?'hoy':DAYN[(n.d.getDay()+6)%7]} a las ${fmt(n.it)}`}
+  $('#dotV').classList.toggle('on',st.contacts.length>0);$('#dotA').classList.toggle('on',st.contacts.length>0);
+}
+$('#goVincular').onclick=()=>go('vincular');
+$('#goAyuda').onclick=()=>go('ayuda');
+
+/* agregar / modificar */
+let ed=-1,f={};
+$('#repMenu').innerHTML=REP.map(r=>`<button data-v="${r[0]}">${r[1]}</button>`).join('');
+$('#days7').innerHTML=DAYS.map((d,i)=>`<button data-d="${i}" aria-label="${DAYN[i]}">${d}</button>`).join('');
+function paintForm(){
+  $$('.ampm button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===f.ap));
+  $$('#repMenu button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===f.rep));
+  $$('#days7 button').forEach(b=>b.setAttribute('aria-pressed',f.days.includes(+b.dataset.d)));
+  const r=REP.find(x=>x[0]===f.rep)[1];
+  $('#sum').textContent=`Repetir: ${r} · Días: ${f.days.length?daysTxt({days:[...f.days].sort()}):'ninguno'}`;
+}
+function openForm(i){
+  ed=i;const it=st.items[i]||{pill:'',h:'',m:'',ap:'AM',rep:'diario',days:[0,1,2,3,4,5,6]};
+  f={ap:it.ap,rep:it.rep,days:[...it.days]};
+  $('#pillIn').value=it.pill;$('#hh').value=it.h===''?'':String(it.h).padStart(2,'0');$('#mm').value=it.m===''?'':String(it.m).padStart(2,'0');
+  $('#delBtn').hidden=i<0;$('#addErr').hidden=true;
+  $('#s-agregar').dataset.title=i<0?'Agregar horario':'Modificar horario';
+  $$('.drop').forEach(d=>d.classList.remove('open'));
+  paintForm();go('agregar');
+}
+$$('.ampm button').forEach(b=>b.onclick=()=>{f.ap=b.dataset.v;paintForm()});
+const toggleDrop=id=>{const d=$(id),o=!d.classList.contains('open');$$('.drop').forEach(x=>x.classList.remove('open'));d.classList.toggle('open',o);d.querySelector('.btn').setAttribute('aria-expanded',o)};
+$('#repBtn').onclick=()=>toggleDrop('#repDrop');
+$('#dayBtn').onclick=()=>toggleDrop('#dayDrop');
+$('#repMenu').onclick=e=>{const b=e.target.closest('button');if(!b)return;f.rep=b.dataset.v;if(f.rep==='diario')f.days=[0,1,2,3,4,5,6];paintForm();toggleDrop('#repDrop')};
+$('#days7').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=+b.dataset.d;f.days=f.days.includes(d)?f.days.filter(x=>x!==d):[...f.days,d];paintForm()};
+['#hh','#mm'].forEach(s=>$(s).oninput=e=>e.target.value=e.target.value.replace(/\D/g,''));
+$('#confirm').onclick=()=>{
+  const pill=$('#pillIn').value.trim(),h=+$('#hh').value,m=+($('#mm').value||0),err=$('#addErr');
+  const bad=!pill?'Escribe el nombre de la pastilla.':(!$('#hh').value||h<1||h>12)?'La hora debe ser de 1 a 12.':(m<0||m>59)?'Los minutos deben ser de 00 a 59.':!f.days.length?'Elige al menos un día.':'';
+  err.textContent=bad;err.hidden=!bad;if(bad)return;
+  const it={pill,h,m,ap:f.ap,rep:f.rep,days:[...f.days].sort()};
+  if(ed<0)st.items.push(it);else st.items[ed]=it;
+  st.items.sort((a,b)=>to24(a)*60+a.m-(to24(b)*60+b.m));save();
+  toast(ed<0?'Horario guardado':'Horario modificado');hist.pop();go('horarios',false);
+};
+$('#delBtn').onclick=()=>{st.items.splice(ed,1);save();toast('Horario eliminado');hist.pop();go('horarios',false)};
+
+/* vincular */
+const showForm=()=>{$('#vIntro').hidden=true;$('#vForm').hidden=false;$('#cName').focus()};
+$('#vOpen').onclick=$('#vOpen2').onclick=showForm;
+$('#vForm').onsubmit=e=>{e.preventDefault();
+  st.contacts.push({name:$('#cName').value.trim(),num:$('#cNum').value.trim(),mail:$('#cMail').value.trim()});
+  save();$('#vForm').reset();toast('Usuario vinculado');renderContacts()};
+function renderContacts(){
+  $('#vIntro').hidden=false;$('#vForm').hidden=true;
+  $('#contacts').innerHTML=st.contacts.map((c,i)=>`<div class="ct"><span class="ini">${esc(c.name[0]?.toUpperCase())}</span>
+    <div><b>${esc(c.name)}</b><small>${esc(c.num)}${c.mail?' · '+esc(c.mail):''}</small></div>
+    <button data-rm="${i}" aria-label="Quitar ${esc(c.name)}">✕</button></div>`).join('');
+  $$('[data-rm]').forEach(b=>b.onclick=()=>{st.contacts.splice(+b.dataset.rm,1);if(st.sel>=st.contacts.length)st.sel=0;save();renderContacts()});
+}
+
+/* pedir ayuda */
+const ICONS={
+  'Más':'<path d="M12 5v14M5 12h14"/>',
+  'Videollamada':'<rect x="3" y="7" width="12" height="10" rx="2"/><path d="m15 11 6-3v8l-6-3"/>',
+  'Bluetooth':'<path d="m7 7 10 10-5 4V3l5 4L7 17"/>',
+  'Altavoz':'<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>',
+  'Mute':'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  'Teclado':'<circle cx="6" cy="6" r="1"/><circle cx="12" cy="6" r="1"/><circle cx="18" cy="6" r="1"/><circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/><circle cx="6" cy="18" r="1"/><circle cx="12" cy="18" r="1"/><circle cx="18" cy="18" r="1"/>'};
+$('#pad').innerHTML=Object.entries(ICONS).map(([k,p])=>`<button aria-pressed="false" data-k="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="#1d1d1d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>${k==='Altavoz'?'Alta voz':k}</button>`).join('');
+$('#pad').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')};
+let live=false,t0=0,timer;
+function renderCall(){
+  const c=st.contacts[st.sel];
+  $('#choose').innerHTML=st.contacts.length>1?st.contacts.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===st.sel}">${esc(x.name)}</button>`).join(''):'';
+  $$('#choose button').forEach(b=>b.onclick=()=>{st.sel=+b.dataset.i;save();renderCall()});
+  $('#callName').textContent=c?c.name:'Sin usuario vinculado';
+  $('#callNum').textContent=c?c.num:'—';
+  $('#realcall').innerHTML=c?`Llamada real: <a href="tel:${esc(c.num.replace(/[^\d+]/g,''))}">${esc(c.num)}</a>`:'Primero vincula a un familiar en <b>Vincular usuario</b>.';
+}
+$('#hang').onclick=()=>{
+  const c=st.contacts[st.sel];
+  if(!c){toast('Primero vincula un usuario');go('vincular');return}
+  live=!live;$('#hang').classList.toggle('live',live);$('#hang').setAttribute('aria-label',live?'Colgar':'Llamar');
+  clearInterval(timer);
+  if(live){
+    location.href='tel:'+c.num.replace(/[^\d+]/g,'');
+    t0=Date.now();$('#callState').textContent='Llamando…';
+    timer=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('#callState').textContent=s<3?'Llamando…':`En llamada ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`},1000);
+  }else{$('#callState').textContent='Llamada terminada';}
+};
+
+/* alarma */
+let ac,beep,cur=null;
+function sound(on){
+  clearInterval(beep);if(!on)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    const ring=()=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.setValueAtTime(.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.5);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.5)};
+    ring();beep=setInterval(ring,1200)}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}
+}
+function fire(it,key){
+  cur={it,key};$('#alP').textContent=`${it.pill} · ${fmt(it)}`;
+  const r=REP.find(x=>x[0]===it.rep);
+  $('#alSnooze').textContent=it.rep==='diario'?'Recordar en 10 minutos':`Recordar en ${it.rep} minutos`;
+  $('#alarm').classList.add('on');sound(true);
+  try{if('Notification'in window&&Notification.permission==='granted')new Notification('GeriaPill',{body:'Hora de tomar: '+it.pill})}catch(e){}
+}
+const snoozes=[];
+$('#alTake').onclick=()=>{st.taken[cur.key]=1;save();$('#alarm').classList.remove('on');sound(false);toast('¡Bien hecho! Pastilla registrada')};
+$('#alSnooze').onclick=()=>{const min=cur.it.rep==='diario'?10:+cur.it.rep;snoozes.push({at:Date.now()+min*60000,...cur});$('#alarm').classList.remove('on');sound(false);toast(`Te recordaré en ${min} minutos`)};
+setInterval(()=>{
+  if($('#alarm').classList.contains('on'))return;
+  const now=new Date(),wd=(now.getDay()+6)%7,day=now.toDateString();
+  const sz=snoozes.findIndex(s=>s.at<=Date.now());
+  if(sz>=0){const s=snoozes.splice(sz,1)[0];if(!st.taken[s.key])return fire(s.it,s.key)}
+  for(const it of st.items){
+    const key=day+'|'+it.pill+'|'+fmt(it);
+    if(it.days.includes(wd)&&to24(it)===now.getHours()&&it.m===now.getMinutes()&&!st.taken[key]&&!fire.done?.[key]){
+      (fire.done=fire.done||{})[key]=1;return fire(it,key)}
+  }
+},5000);
+document.addEventListener('click',()=>{try{if('Notification'in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}},{once:true});
+
+applyFs();
+if(st.name)go('horarios',false);
+}
+</script>
+</body>
+</html>
